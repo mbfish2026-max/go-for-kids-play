@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨墨糯糯学围棋</title>
+<meta name="claude:search" content="A playful beginner Go (weiqi, baduk) course for children, in Chinese. Eighteen short interactive lessons, from liberties and capturing to snapbacks, ladders, life and death and the opening, on a board whose stones have faces. The child then challenges eight computer rivals, or plays the computer at a chosen strength.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{color-scheme:light dark;--g:light-dark(#ffc83f,#2c1c11);--line:light-dark(#c98a12,#6b4a2b);--ink:light-dark(#241712,#ffe8bf);--panel:light-dark(#fffefa,#442d1c);--red:#d0321d;--redtext:light-dark(#b92513,#ff9d86);--good:light-dark(#0b6157,#7fe0cf);--soft:light-dark(#ffe59c,#5a3d26);--title:"ZCOOL KuaiLe","Yuanti SC","PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--ink);font:17px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+.w{max-width:1160px;margin:auto;padding-inline:max(4vw,16px)}
+button,.btn{font:inherit;color:inherit;cursor:pointer;min-height:46px;border:2px solid var(--ink);border-radius:23px;background:var(--panel);padding:6px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--redtext);outline-offset:3px}
+header .w{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-block:12px}
+header a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:20px;min-height:44px;display:inline-flex;align-items:center}
+header a.logo{font:24px/1 var(--title);margin-right:auto;padding-left:0}
+header a[aria-current]{background:var(--ink);color:var(--g)}
+header button{padding:4px 14px;background:none;border-color:transparent}
+header button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+main{min-height:70vh}
+[hidden]{display:none!important}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px}
+.hero h1{font-size:clamp(38px,6vw,66px)}
+.hero p{font-size:18px;margin:16px 0 22px;max-width:25em}
+.hero svg{width:100%;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.map li{position:relative;text-align:center;padding:16px 4px 22px}
+.map li::before,.map li::after{content:"";position:absolute;background:var(--line)}
+.map li::before{left:0;right:0;top:62px;height:3px}.map li::after{top:0;bottom:0;left:calc(50% - 1.5px);width:3px}
+.map a{position:relative;z-index:1;color:inherit;text-decoration:none;display:inline-block}
+.map b{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;margin:auto;font:42px/1 var(--title);transition:transform .15s;box-shadow:3px 6px 0 #0003}
+.map a:hover b{transform:translateY(-5px)}
+.blk{background:radial-gradient(circle at 34% 28%,#6a6470,#231d26 58%);color:#fff}
+.wht{background:radial-gradient(circle at 34% 28%,#fff,#e6dfd3 80%);color:#241712}
+.map a.now b{outline:5px solid var(--red);outline-offset:4px}
+.map span{display:block;background:var(--g);margin-top:12px;padding:1px 8px;font-weight:600;line-height:1.4}
+.map small{display:block;font-size:14px;font-weight:400}
+.map h2{font-size:28px}
+.stars{display:inline-flex;gap:3px;vertical-align:-3px}.stars svg{width:19px;height:19px}
+.band{background:light-dark(#241712,#160d07);color:#ffe8bf;margin-top:44px;padding-block:36px}
+.band .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.band h2{font-size:27px;margin-bottom:8px}.band p+p{margin-top:8px}
+.band .btn{margin-top:14px;color:#fff}
+/* lesson & play */
+.desk{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"b s" "b a";grid-template-rows:auto 1fr;gap:16px 32px;padding-block:8px 40px;align-items:start}
+.bd{grid-area:b}.say{grid-area:s}.act{grid-area:a;display:grid;gap:14px}
+.bd svg{display:block;width:100%;max-width:min(600px,calc(100vh - 110px));margin:auto;border-radius:14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;filter:none}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.head h1{font-size:32px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.d{background:var(--ink)}.dots i.c{background:var(--red);border-color:var(--red)}
+.bub{background:var(--panel);border-radius:22px;padding:16px 18px;display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:start}
+.bub svg{width:60px;height:60px}
+.bub strong{color:var(--redtext)}
+.bub .t{font-size:18px}
+.fb{margin-top:8px;font-weight:600;min-height:0}.fb.ok{color:var(--good)}.fb.no{color:var(--redtext)}
+.term{display:inline-block;margin-top:10px;background:var(--soft);border-radius:12px;padding:3px 12px;font-size:15px}
+.opts{display:grid;gap:10px}.opts button{justify-content:flex-start;text-align:left;border-radius:16px}
+.opts .right{background:var(--good);color:light-dark(#fff,#12211e);border-color:var(--good)}.opts .wrong{opacity:.45;text-decoration:line-through}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.seg span{display:flex;align-items:center;min-height:44px;padding:4px 15px;border-radius:14px;background:var(--soft)}
+.seg input:checked+span{background:var(--ink);color:var(--g)}.seg input:focus-visible+span{outline:3px solid var(--redtext);outline-offset:2px}
+.setup{background:var(--panel);border-radius:22px;padding:16px 18px;display:grid;gap:14px}
+.setup summary{font-weight:600;cursor:pointer;min-height:32px}
+.setup[open]>*+*{margin-top:12px}
+.score{display:flex;gap:10px}.score div{flex:1;border-radius:16px;padding:8px 14px;box-shadow:none}.score b{font:30px/1.1 var(--title);display:block}
+.riv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.riv button{display:block;border-radius:16px;padding:8px 4px;font-size:15px;line-height:1.3;border-color:transparent;background:var(--soft);text-align:center}
+.riv svg{width:52px;height:56px;display:block;margin:0 auto 4px}.riv button[aria-pressed=true]{border-color:var(--red)}.riv small{display:block;font-size:13px}
+.part{font-size:30px;margin:30px 0 6px}
+.rev{display:flex;align-items:center;gap:12px}.rev input{flex:1;accent-color:var(--red);height:44px}
+.note{font-size:15px}
+/* certificate */
+.cert{background:#fffefa;color:#241712;border:10px double var(--red);border-radius:12px;max-width:720px;margin:10px auto 18px;padding:34px 22px;text-align:center}
+.cert h1{font-size:clamp(34px,6vw,50px)}.cert svg{width:200px}.cert .nm{font:40px/1.3 var(--title);border-bottom:3px solid #241712;display:inline-block;min-width:200px;min-height:56px;margin:12px 0;overflow-wrap:anywhere}
+.nmf{max-width:720px;margin:0 auto 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nmf input{font:inherit;min-height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:4px 14px}
+/* board motion */
+.drop{animation:drop .22s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes drop{from{transform:scale(1.5);opacity:.3}}
+.bye{animation:bye .7s ease-in forwards;transform-box:fill-box}
+@keyframes bye{to{transform:translateY(-70px) rotate(25deg);opacity:0}}
+.hint{animation:pu 1s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes pu{from{transform:scale(.75)}to{transform:scale(1.15)}}
+.bad{animation:sh .35s 2}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bye{display:none}}
+@media(max-width:700px){
+.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"s" "b" "a";grid-template-rows:none;gap:14px}
+.head h1{font-size:27px}.bub{grid-template-columns:46px minmax(0,1fr);padding:12px 14px;gap:10px}.bub svg{width:46px;height:46px}.bub .t{font-size:17px}
+.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:270px;order:-1}
+.map b{width:74px;height:74px;font-size:34px}.map li::before{top:52px}.map span{font-size:15px;padding-inline:3px}.map small{font-size:13px}
+.band .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gb" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#6d6674"/><stop offset=".6" stop-color="#27202b"/></radialGradient>
+<radialGradient id="gw" cx=".34" cy=".28" r=".85"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#d9cfbf"/></radialGradient>
+<linearGradient id="wood" x2=".3" y2="1"><stop offset="0" stop-color="#f3bd6c"/><stop offset="1" stop-color="#e5a24b"/></linearGradient></defs></svg>
+<header><div class="w"><a class="logo" href="#home">墨墨糯糯学围棋</a><a href="#home" data-nav="home">学棋</a><a href="#play" data-nav="play">对战</a><button id="voice" aria-pressed="false">自动朗读</button><button id="sound" aria-pressed="true">声音</button></div></header>
+<main class="w">
+<section id="v-home" hidden>
+<div class="hero"><div><h1>墨墨糯糯学围棋</h1><p>两颗棋子朋友，带你一步一步学会下围棋。先学入门九课，再学进阶九课，然后去闯关，挑战八位对手！</p><div class="row"><a class="btn go" id="cont" href="#lesson-1">开始第一课</a><a class="btn" href="#play">去对战</a><a class="btn" id="certlink" href="#certificate" hidden>看我的证书</a></div></div>
+<svg id="poster" viewBox="0 0 620 420" role="img" aria-label="黑棋子墨墨和白棋子糯糯坐在棋盘上"></svg></div>
+<h2 class="part">入门九课</h2><ol class="map" id="map"></ol><h2 class="part">进阶九课</h2><ol class="map" id="map2"></ol>
+</section>
+<section id="v-lesson" hidden><div class="desk">
+<div class="say"><div class="head"><h1 id="lt"></h1></div><div class="dots" id="dots" role="img"></div><div class="bub"><svg id="lface" viewBox="-24 -24 48 48" aria-hidden="true"></svg><div aria-live="polite"><p class="t" id="ltext"></p><span class="term" id="lterm" hidden></span><p class="fb" id="lfb"></p></div></div></div>
+<div class="bd"><svg id="lb" tabindex="0" role="application" aria-label="棋盘，用方向键移动，回车落子"></svg></div>
+<div class="act"><div class="opts" id="lopts"></div><div class="row"><button id="lprev">上一步</button><button class="go" id="lnext">下一步</button><button id="lhint">给我提示</button><button id="lagain">再来一次</button><button id="lread">读给我听</button></div></div>
+</div></section>
+<section id="v-play" hidden><div class="desk">
+<div class="say"><div class="head"><h1 id="ptitle"></h1></div><div class="bub"><svg id="pface" viewBox="-24 -24 48 48" aria-hidden="true"></svg><div aria-live="polite"><p class="t" id="ptext"></p><p class="fb" id="pfb"></p></div></div></div>
+<div class="bd"><svg id="pb" tabindex="0" role="application" aria-label="棋盘，用方向键移动，回车落子"></svg></div>
+<div class="act"><div class="score" id="pscore"></div><div class="rev" id="rev"><label for="revr">复盘</label><input type="range" id="revr" min="0" max="1" step="1"><span id="revt"></span></div><div class="row"><button id="pundo">悔棋</button><button id="ppass">停一手</button><button id="phint">给我提示</button><button id="presume">接着下</button><button id="pface-t" aria-pressed="true">隐藏表情</button></div>
+<details class="setup" id="setup" open><summary>选择对战</summary>
+<div class="seg" id="s-mode" role="group" aria-label="对战方式"></div>
+<div id="m-quest" class="riv"></div>
+<fieldset><legend>玩什么</legend><div class="seg" id="s-rule"></div></fieldset>
+<fieldset id="f-opp"><legend>电脑多厉害</legend><div class="seg" id="s-opp"></div></fieldset>
+<fieldset><legend>棋盘多大</legend><div class="seg" id="s-n"></div></fieldset>
+<div class="row"><button class="go" id="pnew">开始新的一盘</button><button id="pback" hidden>回到刚才那盘</button></div></details></div>
+</div></section>
+<section id="v-certificate" hidden><div class="cert"><svg viewBox="0 0 200 100" id="cface" aria-hidden="true"></svg><h1 id="ctitle">围棋小棋手</h1><div class="nm" id="cname"></div><p id="ctext"></p><p id="cdate"></p></div><div class="nmf"><label for="nm">写上你的名字</label><input id="nm" maxlength="16" autocomplete="off"><a class="btn go" href="#play">去下一盘</a></div></section>
+</main>
+<footer class="band"><div class="w"><div><h2>闯关对战</h2><p>八位对手一个比一个厉害，赢一位，就能见到下一位。前两位只比吃子，学完第三课就能挑战。</p><a class="btn go" href="#play">去挑战</a></div><div><h2>给爸爸妈妈</h2><p>每天学一两课就好，做错了可以随便重来。孩子总输给某一关时，可以在“对战”里点“自己选难度”，先和“轻松”的电脑多练几盘。</p><p>这里用中国的数子规则。学习进度只存在这台设备的浏览器里。</p></div></div></footer>
+
+<script id="engine">
+// 规则引擎：棋盘是一维数组，0 空、1 黑、2 白
+const NB={},DG={};
+function nb(n){if(!NB[n]){NB[n]=[];DG[n]=[];for(let p=0;p<n*n;p++){const x=p%n,y=p/n|0,f=a=>a.map(([i,j])=>[x+i,y+j]).filter(([i,j])=>i>=0&&j>=0&&i<n&&j<n).map(([i,j])=>j*n+i);NB[n].push(f([[1,0],[-1,0],[0,1],[0,-1]]));DG[n].push(f([[1,1],[-1,1],[1,-1],[-1,-1]]))}}return NB[n]}
+const mkG=n=>({n,b:new Uint8Array(n*n),ko:-1});
+const cp=g=>({n:g.n,b:g.b.slice(),ko:g.ko});
+const mark=new Int32Array(400),stk=new Int32Array(400);let stamp=0;
+// 一块棋：s 是棋子，l 是气
+function grp(g,p){const N=nb(g.n),c=g.b[p],s=[p],l=[],seen=new Set(s);for(let i=0;i<s.length;i++)for(const q of N[s[i]])if(!seen.has(q)){if(g.b[q]===c){seen.add(q);s.push(q)}else if(!g.b[q]){seen.add(q);l.push(q)}}return{s,l}}
+// 快速数气：0 口返回 -1，1 口返回那个点，更多返回 -2
+function lib1(b,N,p){const c=b[p];let top=0,one=-1;stamp++;stk[top++]=p;mark[p]=stamp;while(top){const a=N[stk[--top]];for(let i=0;i<a.length;i++){const q=a[i];if(mark[q]===stamp)continue;if(!b[q]){if(one>=0&&one!==q)return-2;one=q}else if(b[q]===c){mark[q]=stamp;stk[top++]=q}}}return one}
+// 落子：不能下返回 null，否则返回被提走的棋子
+function put(g,p,c){const{b,n}=g,N=nb(n);if(p<0||b[p]||p===g.ko)return null;b[p]=c;const cap=[];for(const q of N[p])if(b[q]===3-c&&lib1(b,N,q)===-1)for(const s of grp(g,q).s){b[s]=0;cap.push(s)}
+if(!cap.length&&lib1(b,N,p)===-1){b[p]=0;return null}
+g.ko=-1;if(cap.length===1&&lib1(b,N,p)===cap[0]&&!N[p].some(q=>b[q]===c))g.ko=cap[0];return cap}
+function isEye(g,p,c){const{b,n}=g;for(const q of nb(n)[p])if(b[q]!==c)return false;let k=0;const d=DG[n][p];for(const q of d)if(b[q]===3-c)k++;return d.length<4?k===0:k<2}
+// 数子：活子 + 只被一种颜色围住的空点
+function area(g,dead){const n=g.n,N=nb(n),b=g.b.slice();if(dead)for(const p of dead)b[p]=0;const own=new Uint8Array(b),seen=new Uint8Array(n*n);for(let p=0;p<n*n;p++)if(!b[p]&&!seen[p]){const s=[p];let t=0;seen[p]=1;for(let i=0;i<s.length;i++)for(const q of N[s[i]])if(b[q])t|=b[q];else if(!seen[q]){seen[q]=1;s.push(q)}if(t<3)for(const q of s)own[q]=t}
+let B=0,W=0;for(const o of own){if(o===1)B++;if(o===2)W++}return{own,B,W}}
+// 随机把棋下完，用来估计形势。rule 为 cap 时谁先吃子谁赢
+function playout(g,c,last,rule,own){const{b,n}=g,N=nb(n),E=[];for(let p=0;p<n*n;p++)if(!b[p])E.push(p);let pass=0;
+for(let k=n*n*3;k&&pass<2;k--){let mv=-1,cap=null;
+if(last>=0&&b[last]===3-c){let l=lib1(b,N,last);if(l>=0&&Math.random()<.9){cap=put(g,l,c);if(cap)mv=l}
+if(mv<0&&Math.random()<.7)for(const q of N[last])if(b[q]===c&&(l=lib1(b,N,q))>=0){cap=put(g,l,c);if(cap){mv=l;if(lib1(b,N,l)<0)break;b[l]=cap.length?b[l]:0;if(!cap.length){mv=-1;continue}break}}}
+if(mv<0){const L=E.length,o=Math.random()*L|0;for(let i=0;i<L;i++){const p=E[(o+i)%L];if(b[p]||isEye(g,p,c))continue;cap=put(g,p,c);if(cap){mv=p;break}}}
+if(mv<0){pass++;g.ko=-1;last=-1}else{pass=0;last=mv;const i=E.indexOf(mv);if(i>=0){E[i]=E[E.length-1];E.pop()}if(cap.length){if(rule==='cap')return c;for(const q of cap)E.push(q)}}c=3-c}
+if(rule==='cap')return 0;let d=0;for(let p=0;p<n*n;p++){let o=b[p];if(!o)for(const q of N[p])if(b[q]){o=b[q];break}if(o){d+=o===1?1:-1;if(own)own[p]+=o===1?1:-1}}return d}
+function owners(g,k=200){const own=new Float32Array(g.n*g.n);for(let i=0;i<k;i++)playout(cp(g),1+i%2,-1,'area',own);return own.map(v=>v/k)}
+function deadStones(g){const own=owners(g,300),dead=new Set(),seen=new Set();g.b.forEach((c,p)=>{if(!c||seen.has(p))return;const s=grp(g,p).s;let t=0;for(const q of s){seen.add(q);t+=own[q]}t/=s.length;if((c===1?t:-t)<-.35)for(const q of s)dead.add(q)});return dead}
+// 电脑思考：蒙特卡洛树搜索，分小段运行，不卡住页面
+function kidsOf(g,c,filter){const n=g.n,N=nb(n),out=[];let stones=0;for(const v of g.b)if(v)stones++;for(let p=0;p<n*n;p++){if(g.b[p]||p===g.ko||isEye(g,p,c)||filter&&!filter(p))continue;let e=.5;const x=p%n,y=p/n|0,ed=Math.min(x,y,n-1-x,n-1-y),near=N[p].some(q=>g.b[q]);if(ed===0&&!near)e=.15;else if(ed===1&&!near&&stones<n)e=.35;
+for(const q of N[p])if(g.b[q]&&lib1(g.b,N,q)>=0)e=g.b[q]===c?Math.max(e,.7):.95;out.push({m:p,v:3,w:3*e,k:null})}return out}
+async function think(g,c,last,o){const t0=Date.now();let filter=o.ok;
+if(o.rule!=='cap'){let st=0;for(const v of g.b)if(v)st++;if(st>g.n*g.n*.4){const own=owners(g,160);filter=p=>o.ok(p)&&Math.abs(own[p])<.86}}
+const root={k:kidsOf(g,c,filter),v:1};if(!root.k.length)return-1;
+if(o.slip&&Math.random()<o.slip){const T=root.k.filter(k=>{const h=cp(g);if(!put(h,k.m,c)||lib1(h.b,nb(g.n),k.m)!==-2)return false;return k.w>1});if(T.length)return T[Math.random()*T.length|0].m}
+let i=0,lap=Date.now();while(i<o.sims&&Date.now()-t0<(o.ms||4000)){i++;const G=cp(g),path=[];let nd=root,col=c,la=last,win=0;
+while(nd.k&&nd.k.length){const lg=Math.log(nd.v+1);let best=null,bs=-1;for(const k of nd.k){const u=k.w/k.v+.7*Math.sqrt(lg/k.v);if(u>bs){bs=u;best=k}}const r=put(G,best.m,col);if(!r){nd.k.splice(nd.k.indexOf(best),1);continue}path.push(best);la=best.m;nd=best;if(o.rule==='cap'&&r.length){win=col;break}col=3-col;if(!nd.k&&nd.v>7)nd.k=kidsOf(G,col)}
+let val;if(o.rule==='cap'){win=win||playout(G,col,la,'cap');val=win?+(win===1):.5}else{const d=playout(G,col,la,'area');val=(d>0?.6:d<0?0:.3)+.4/(1+Math.exp(-d/g.n))}
+root.v++;let m=c;for(const k of path){k.v++;k.w+=m===1?val:1-val;m=3-m}
+if(Date.now()-lap>25){await new Promise(r=>setTimeout(r));lap=Date.now()}}
+root.k.sort((a,b)=>b.v-a.v);for(const k of root.k)if(put(cp(g),k.m,c))return k.m;return-1}
+// 征子：白棋只剩一口气、轮到白跑，黑棋能不能一路追到底
+function ladderOk(g,p,d=0){const N=nb(g.n),t=grp(g,p);if(d>40||t.l.length!==1)return false;for(const s of t.s)for(const q of N[s])if(g.b[q]===1&&grp(g,q).l.length===1)return false;const h=cp(g);if(!put(h,t.l[0],2))return true;const L=grp(h,p).l;if(L.length===1)return true;if(L.length>2)return false;return L.some(q=>{const k=cp(h);return put(k,q,1)&&ladderOk(k,p,d+1)})}
+// 吃棋推算：t 是要吃的棋子，a 是进攻方颜色，d 是还能看几步
+function spots(g,t){const N=nb(g.n),G=grp(g,t),S=new Set(G.l),done=new Set();for(const p of G.l)for(const q of N[p])if(!g.b[q])S.add(q);else if(g.b[q]===g.b[t]&&!G.s.includes(q)){const l=grp(g,q).l;if(l.length<4)l.forEach(x=>S.add(x))}for(const s of G.s)for(const q of N[s])if(g.b[q]===3-g.b[t]&&!done.has(q)){const e=grp(g,q);e.s.forEach(x=>done.add(x));if(e.l.length<4)e.l.forEach(x=>S.add(x))}return[...S]}
+function atk(g,t,a,d,M=new Map()){if(grp(g,t).l.length*2-1>d)return false;const k=g.b.join('')+g.ko+'/'+d;if(M.has(k))return M.get(k);let r=false;for(const p of spots(g,t)){const h=cp(g);if(put(h,p,a)&&(!h.b[t]||d>2&&dfn(h,t,a,d-1,M))){r=true;break}}M.set(k,r);return r}
+function dfn(g,t,a,d,M=new Map()){const w=cp(g);w.ko=-1;if(!atk(w,t,a,d-1,M))return false;return spots(g,t).every(p=>{const h=cp(g);return!put(h,p,3-a)||atk(h,t,a,d-1,M)})}
+const killers=(g,t,a,d)=>spots(g,t).filter(p=>{const h=cp(g);return put(h,p,a)&&(!h.b[t]||dfn(h,t,a,d-1))});
+// 防守方挑最能拖延的一步
+function resist(g,t,a,d){let best=-1,bs=-1;for(const p of spots(g,t)){const h=cp(g),r=put(h,p,3-a);if(!r)continue;let e=1;while(e<d&&!atk(h,t,a,e))e+=2;const v=e*10+r.length*6+grp(h,t).l.length+Math.min(3,grp(h,t).s.length);if(v>bs){bs=v;best=p}}return best}
+</script>
+<script id="lessons">
+// 棋盘写法：X 黑 O 白；x o 带三角标记；* 答案；+ 小圆点；A B 字母
+const E7='.......',E9='.........';
+const LESSONS=[
+{t:'认识棋盘',sub:'棋子住在哪里',term:'棋盘 qí pán · board',steps:[
+{k:'talk',w:1,say:'你好，我是<strong>墨墨</strong>！旁边白白的是<strong>糯糯</strong>。围棋就是我们黑棋和白棋的游戏。看，棋子不住在格子里，住在<strong>线和线的交叉点</strong>上。',b:[E7,E7,'..X.O..',E7,E7,E7,E7]},
+{k:'play',w:1,strict:1,any:1,say:'你来试试！在棋盘上任意一个<strong>交叉点</strong>放一颗黑棋。',ok:'放得真准！',b:[E7,E7,E7,E7,E7,E7,E7]},
+{k:'play',w:2,say:'棋盘有四个<strong>角</strong>。把棋子放到一个角上吧。',ok:'对，这里就是角。',no:'角在棋盘最尖尖的地方，一共四个。',b:['*.....*',E7,E7,E7,E7,E7,'*.....*']},
+{k:'play',w:2,say:'最外面一圈的线叫<strong>边</strong>。放一颗在边上（不要放角上）。',ok:'这里就是边！',no:'边是最外面那一圈线，角不算哦。',b:['.*****.','*.....*','*.....*','*.....*','*.....*','*.....*','.*****.']},
+{k:'play',w:1,say:'棋盘正中间有个好听的名字，叫<strong>天元</strong>。找到它！',ok:'天元找到了，像天空的正中心。',no:'数一数，离四条边一样远的那个点才是天元。',b:[E9,E9,E9,E9,'....*....',E9,E9,E9,E9]},
+{k:'free',w:2,n:3,say:'下棋时<strong>黑棋先下</strong>，然后一人一颗轮流来。放好的棋子就不能再挪动了。和我轮流下三颗吧！',ok:'你已经会轮流下棋了！',b:[E9,E9,E9,E9,E9,E9,E9,E9,E9]},
+{k:'pick',w:1,say:'考考你：下围棋时，谁先下第一颗？',o:['黑棋','白棋','个子高的人'],a:0,ok:'对，黑棋先走。',no:'想一想，刚才是谁先放的？'}]},
+{t:'棋子要呼吸',sub:'数一数气',term:'气 qì · liberty',steps:[
+{k:'talk',w:1,say:'棋子也要呼吸！棋子<strong>上、下、左、右</strong>紧挨着的空点，就是它的<strong>气</strong>。我在中间，有四口气，好舒服。',b:[E7,E7,'...+...','..+x+..','...+...',E7,E7]},
+{k:'tap',w:1,say:'帮我找气！把墨墨的<strong>每一口气</strong>都点出来。',ok:'四口气，全找到了！',no:'气只在上下左右，斜着的不算哦。',b:[E7,E7,'...*...','..*x*..','...*...',E7,E7]},
+{k:'tap',w:1,say:'现在我坐在<strong>边</strong>上，气会变少吗？都点出来看看。',ok:'边上只有三口气。',no:'找上下左右紧挨着的空点。',b:['..*x*..','...*...',E7,E7,E7,E7,E7]},
+{k:'tap',w:1,say:'哎呀，我掉进<strong>角</strong>里了！还有几口气？',ok:'角上只有两口气，最挤了。',no:'角上的棋子，只有两个方向能呼吸。',b:['x*.....','*......',E7,E7,E7,E7,E7]},
+{k:'tap',w:1,say:'两颗黑棋<strong>紧挨着</strong>，就手拉手变成一家人，气也一起用。点出这一家所有的气。',ok:'六口气！手拉手，气更多。',no:'绕着这两颗棋子走一圈找找看。',b:[E7,E7,'..**...','.*xx*..','..**...',E7,E7]},
+{k:'tap',w:2,say:'我来捣乱啦！被我<strong>占住的地方</strong>就不是气了。墨墨还剩几口气？',ok:'对，只剩两口气了。你看他，有点紧张。',no:'有白棋的地方不能呼吸。',b:[E7,E7,'...O...','..Ox*..','...*...',E7,E7]},
+{k:'pick',w:1,say:'这两颗黑棋是<strong>斜着</strong>的。它们手拉手了吗？',o:['拉手了，是一家人','没有，斜着不算连在一起'],a:1,ok:'没错！要上下左右紧挨着才算连。',no:'再想想，气是走直线的，斜着不通。',b:[E7,E7,'..x....','...x...',E7,E7,E7]}]},
+{t:'吃掉棋子',sub:'堵住最后一口气',term:'吃子 chī zǐ · capture',steps:[
+{k:'solo',w:1,say:'棋子<strong>一口气都没有</strong>了，就会被吃掉，要离开棋盘。糯糯答应站着不动，你来把它的四口气全堵上！',ok:'吃掉啦！糯糯飞走了。',b:[E7,E7,E7,'...o...',E7,E7,E7]},
+{k:'talk',w:2,say:'呜，我只剩<strong>一口气</strong>了！这叫<strong>打吃</strong>。打吃就是说：下一步就要被吃掉啦！',b:[E7,E7,'...X...','..Xo+..','...X...',E7,E7]},
+{k:'play',w:1,goal:'cap',say:'糯糯被打吃了。下一颗棋，把它吃掉！',ok:'吃到一颗！',no:'找找糯糯最后那口气在哪里。',b:[E7,E7,'...X...','..XO*..','...X...',E7,E7]},
+{k:'play',w:1,goal:'cap',say:'边上的棋气少，更好吃。来！',ok:'边上只要三颗就能吃掉一颗。',no:'看看白棋上下左右，哪里还空着？',b:['..XO*..','...X...',E7,E7,E7,E7,E7]},
+{k:'play',w:1,goal:'cap',say:'角上呢？',ok:'角上两颗就能吃掉一颗！',no:'白棋只剩一口气，在它旁边。',b:['O*.....','X......',E7,E7,E7,E7,E7]},
+{k:'play',w:1,goal:'cap',say:'手拉手的一家人会<strong>一起被吃</strong>。一口气吃掉两颗！',ok:'一下吃掉两颗，厉害！',no:'两颗白棋共用一口气，找到它。',b:[E7,'..XX...','.XOO*..','..XX...',E7,E7,E7]},
+{k:'play',w:2,goal:'cap',say:'这里有三颗白棋，只有一颗<strong>正在被打吃</strong>。找到它，吃掉！',ok:'眼睛真尖！',no:'看表情，谁最害怕？',b:[E7,'.O..X..','.X.XOX.','....*..',E7,'.XO....','..X....']}]},
+{t:'逃跑和拉手',sub:'保护自己的棋子',term:'连接 lián jiē · connect',steps:[
+{k:'play',w:1,goal:'run',say:'救命，我被打吃了！往有空气的地方<strong>伸出去</strong>一颗，气就变多了。',ok:'呼，现在有三口气，逃出来了！',no:'把黑棋下在墨墨最后那口气上。',b:[E7,E7,'...O...','..OX*..','...O...',E7,E7]},
+{k:'play',w:1,goal:'cap',say:'还有更棒的办法：<strong>先吃掉</strong>围住我的坏蛋！哪颗白棋也只剩一口气？',ok:'反过来吃掉它，我就安全了。',no:'找一颗正在害怕的白棋。',b:[E7,E7,'....X..','..OXOX.','...O*..',E7,E7]},
+{k:'play',w:2,goal:'join',say:'我想从中间把你们<strong>切成两半</strong>！墨墨，快下一颗，把两边连起来。',ok:'连成一家人，切不断了。',no:'两边黑棋中间，缺了一颗。',b:[E7,E7,'...O...','.XX*XX.','...O...',E7,E7]},
+{k:'play',w:1,goal:'cut',say:'换你来捣乱！白棋中间有个缺口，下在那里，把白棋<strong>切断</strong>。',ok:'咔嚓！白棋变成两家了。',no:'白棋两边的中间就是缺口。',b:[E7,E7,'...X...','.OO*OO.','...X...',E7,E7]},
+{k:'pick',w:1,say:'有时候逃不掉。这颗黑棋要是逃到 <strong>A</strong>，逃完以后这两颗一共有几口气？',o:['一口气','两口气','三口气'],a:0,ok:'只有一口，还是会被吃，而且会丢两颗。这时候不如不救，去下别的地方。',no:'想象 A 上放了黑棋，再看看它的上下左右。',b:['..OxO..','..OAO..',E7,E7,E7,E7,E7]}]},
+{t:'不能下的地方',sub:'禁入点和打劫',term:'打劫 dǎ jié · ko',steps:[
+{k:'talk',w:1,say:'大部分空点都能下，只有<strong>一种地方不行</strong>：下进去马上一口气都没有，又吃不到对方。那里叫<strong>禁入点</strong>。',b:[E7,E7,'...O...','..O.O..','...O...',E7,E7]},
+{k:'tap',w:2,goal:'ban',say:'点一点，哪里是黑棋的<strong>禁入点</strong>？',ok:'对，跳进去就没有气，所以不能下。',no:'找一个四面全是白棋的空点。',b:[E7,E7,'...O...','..O*O..','...O...',E7,E7]},
+{k:'play',w:1,goal:'cap',say:'可是！如果下进去<strong>能吃掉对方</strong>，就可以下，因为吃完就有气了。试试角上。',ok:'一次吃两颗！吃完就有气了。',no:'两颗白棋最后的气，都在同一个点。',b:['*OX....','OX.....','X......',E7,E7,E7,E7]},
+{k:'play',w:1,goal:'cap',say:'这个形状很特别。先吃掉中间那颗白棋。',ok:'吃到了！不过你看，现在轮到你的棋只剩一口气了。',no:'中间那颗被三颗黑棋围着，找它的最后一口气。',b:[E7,E7,'...XO..','..XO*O.','...XO..',E7,E7]},
+{k:'pick',w:2,say:'要是我马上在 <strong>A</strong> 吃回来，你再吃回来，我又吃回来……永远下不完！你觉得规则会怎么说？',o:['一直吃下去，看谁先累','不能马上吃回来，要先到别处下一颗'],a:1,ok:'对！这叫<strong>打劫</strong>。先在别处下一颗，下一轮才能吃回来。',no:'那样会下到明年哦！',b:[E7,E7,'...XO..','..XAXO.','...XO..',E7,E7]}]},
+{t:'吃子妙招',sub:'三个厉害的办法',term:'征子 zhēng zǐ · ladder',steps:[
+{k:'seq',w:1,seq:[[3,3],[3,1],[1,3]],goal:'double',say:'第一招，<strong>双打吃</strong>：下一颗棋，让两边的白棋<strong>同时害怕</strong>！它只能救一边。',mid:['糯糯救了上面那颗。快去吃另一颗！'],ok:'顾得了这边，顾不了那边。双打吃成功！',no:'找一个能同时碰到两颗白棋的点。',b:[E7,E7,'..XOX..','..O*...','..X....',E7,E7]},
+{k:'ladder',w:1,say:'第二招，<strong>征子</strong>：每一步都打吃，像追着它下楼梯。让白棋每次逃完，都只有两口气，一直追到边上！',ok:'追到底，全部吃掉！这就是征子，也叫扭羊头。',no:'从这边追，它会跑掉。换另一边堵。',b:[E9,'..X......','.Xo*.....','.X.......',E9,E9,E9,E9,E9]},
+{k:'seq',w:1,seq:[[4,4],[4,3],[5,3],[3,4],[3,5]],goal:'net',say:'第三招，<strong>关门吃</strong>：不用贴着它，隔着一个角斜斜地下一颗，像关上一扇门。',mid:['糯糯想往右边跑，挡住它！','它又往下面跑，只剩一口气啦！'],ok:'门关得紧紧的，三颗全吃掉。',no:'先别贴着它。想一想，哪里能挡住它逃跑的路？',b:[E7,E7,'...XX..','..XO...','..X.*..',E7,E7]},
+{k:'pick',w:2,say:'哪一招是“一颗棋让两边都害怕”？',o:['关门吃','双打吃','征子'],a:1,ok:'答对了，双打吃！',no:'“双”就是两个的意思。'}]},
+{t:'围自己的地盘',sub:'谁的地方大谁就赢',term:'地盘 dì pán · territory',steps:[
+{k:'talk',w:1,say:'吃子很好玩，可是围棋真正比的是：<strong>谁占的地方大</strong>。用棋子当篱笆，围住的空点就是你的地盘。',b:['+++XO..','+++XO..','++XXO..','XXXOO..','OOOO...',E7,E7]},
+{k:'pick',w:1,goal:'terr',say:'数一数，黑棋的篱笆围住了几个<strong>空点</strong>？',o:['6 个','8 个','11 个'],a:1,ok:'八个，数得真仔细。',no:'一行一行数：第一行三个……',b:['...XO..','...XO..','..XXO..','XXXOO..','OOOO...',E7,E7]},
+{k:'play',w:2,goal:'close',say:'你的篱笆有个<strong>洞</strong>，我要溜进去啦！快补上。',ok:'篱笆关好了，里面九个点都是你的。',no:'沿着黑棋的篱笆走，看看哪里断开了。',b:['...X...','...XO..','...*O..','XXXO...','.OO....',E7,E7]},
+{k:'pick',w:1,say:'这三个地盘都是九个点。围<strong>哪里</strong>用的棋子最少？',o:['角上','边上','中间'],a:0,ok:'角上只要六颗，边上九颗，中间要十二颗。所以大家说：<strong>金角、银边、草肚皮</strong>！',no:'数一数每个地盘用了几颗篱笆。',b:['+++X.........','+++X.........','+++X....XXX..','XXX....X+++X.','.......X+++X.','.......X+++X.','........XXX..','.............','.............','.....XXX.....','....X+++X....','....X+++X....','....X+++X....']},
+{k:'play',w:1,say:'新的一盘开始了！刚开始先去<strong>靠近角</strong>的地方抢地盘。你会下在哪里？',ok:'好位置！离角不远，也不会太挤。',no:'靠近角，但别贴着最外面两条线。试试从边上数第三、第四条线。',b:[E9,E9,'..**.**..','..**.**..',E9,'..**.**..','..**.**..',E9,E9]}]},
+{t:'两只眼睛',sub:'永远吃不掉的棋',term:'眼 yǎn · eye',steps:[
+{k:'play',w:1,goal:'cap',say:'自己人围起来的小空点，叫<strong>眼</strong>。这家白棋只有<strong>一只眼</strong>，外面也被堵住了。下进去会怎样？',ok:'全吃掉了！只有一只眼，活不了。',no:'外面都堵好了，只剩角上那个眼。',b:['*OX....','OOX....','XXX....',E7,E7,E7,E7]},
+{k:'tap',w:2,goal:'ban',say:'现在我有<strong>两只眼</strong>！点出黑棋的两个<strong>禁入点</strong>。',ok:'两边都不能下，所以永远吃不掉我。两只眼就是<strong>活棋</strong>！',no:'找白棋里面的小空点，一共两个。',b:['*O*OX..','OOOOX..','XXXXX..',E7,E7,E7,E7]},
+{k:'play',w:1,goal:'live',say:'墨墨一家被围住了，里面有三个空点。下一颗，变出<strong>两只眼</strong>！',ok:'左边一只，右边一只，活啦！',no:'要把空点分成两边，应该下在哪里？',b:['OX.*.XO','OXXXXXO','.OOOOO.',E7,E7,E7,E7]},
+{k:'play',w:1,goal:'kill',say:'这次反过来，别让白棋做出两只眼。抢先下在<strong>最要紧</strong>的点！',ok:'对方想要的点，就是你要抢的点。这块白棋活不了啦。',no:'白棋最想下哪里？你就先下那里。',b:['XO.*.OX','XOOOOOX','.XXXXX.',E7,E7,E7,E7]},
+{k:'pick',w:2,goal:'false',say:'小心，眼睛有真有假！旁边的棋没有拉好手，眼会被破坏。A 和 B，哪个是<strong>假眼</strong>？',o:['A 是假眼','B 是假眼'],a:0,ok:'对。A 右边那颗黑棋没有和大家连着，白棋下在 A 就能吃掉它。',no:'看看哪只眼旁边，有一颗棋正在害怕。',b:['BXAXO..','XXXOO..','OOO....',E7,E7,E7,E7]}]},
+{t:'下完一盘棋',sub:'停手、数子、说谢谢',term:'停一手 tíng yì shǒu · pass',steps:[
+{k:'talk',w:1,say:'地盘都围好，没有地方想下了，就说“<strong>停一手</strong>”。两个人都停，这盘棋就下完了。',b:['..XO.','.XXO.','..XOO','.XXO.','..XO.']},
+{k:'pick',w:1,goal:'area',say:'现在数一数：<strong>棋盘上的黑棋</strong>，加上<strong>黑棋围住的空点</strong>，一共多少？（左边三排都是黑棋的）',o:['8','13','15'],a:2,ok:'十五！每排五个，三排就是十五。',no:'黑棋和空点都要算，左边三排，每排五个。',b:['..XO.','.XXO.','..XOO','.XXO.','..XO.']},
+{k:'pick',w:2,say:'黑棋占了 15，我占了 10。谁赢了？',o:['黑棋赢','白棋赢','一样多'],a:0,ok:'黑棋赢！哼，下次我会加油的。',no:'占的地方多的人赢。',b:['..XO.','.XXO.','..XOO','.XXO.','..XO.']},
+{k:'talk',w:2,say:'数之前，要先拿走<strong>逃不掉的死棋</strong>。像这颗白棋，困在黑棋的地盘里做不出两只眼，不用再花棋子去吃它。',b:['.o.XO..','...XO..','..XXO..','XXXOO..','OOOO...',E7,E7]},
+{k:'talk',w:1,say:'黑棋先下，有一点占便宜，所以正式比赛里黑棋要<strong>让给白棋</strong>一些。我们刚开始学，先不用管它。',b:[E9,E9,'..X...O..',E9,E9,E9,'..O...X..',E9,E9]},
+{k:'pick',w:1,say:'最后一件事！下棋前说“请多指教”。下完棋，不管输赢，应该说什么？',o:['我不玩了！','谢谢你陪我下棋','你下得真差'],a:1,ok:'真有礼貌。恭喜你，九节课都学完了，去下一盘吧！',no:'想一想，你喜欢听到哪一句？',b:[E9,E9,'..X...O..',E9,E9,E9,'..O...X..',E9,E9]}]}
+,
+{t:'倒扑',sub:'先送一颗，吃回一串',term:'倒扑 dào pū · snapback',steps:[
+{k:'kill',d:5,w:1,say:'欢迎来到进阶课！今天学一个魔术：<strong>先送一颗给对方吃</strong>，再把它们全吃回来。想吃掉带红箭头的白棋，第一颗下在哪里？',ok:'送一颗，吃三颗！这就叫<strong>倒扑</strong>。',no:'直接堵，它就和右边连上了。试着下到它们连接的地方去，被吃也不怕。',b:[E7,'..XX...','.Xo.X..','.XO*O..','..XOO..',E7,E7]},
+{k:'kill',d:5,w:2,say:'换个方向，你还认得出来吗？我可不会提醒你。',ok:'被你认出来了！',no:'找白棋想要连起来的那个点。',b:[E7,'..XX...','.XoOX..','.X.*O..','..XOO..',E7,E7]},
+{k:'pick',w:1,say:'倒扑为什么能成功？',o:['因为对方吃了我一颗以后，自己只剩一口气','因为对方忘记看了','因为黑棋先下'],a:0,ok:'对！它吃得开心，却把自己的气堵住了。',no:'想一想，白棋吃掉那颗以后，还剩几口气？'}]},
+{t:'接不归',sub:'来不及回家的棋',term:'接不归 jiē bù guī · connect and die',steps:[
+{k:'kill',d:5,w:1,say:'白棋想把角上的两颗<strong>接回家</strong>。可是它们的气很少。从外面打吃，看看它来不来得及！',ok:'它接上了，还是没有气，一大串全被吃掉。这叫<strong>接不归</strong>。',no:'从外面堵它的气，让它忙着去连接。',b:['*oO.OX.','XXXOOX.','..X*X..',E7,E7,E7,E7]},
+{k:'kill',d:5,w:2,say:'这次我躲在左边。你还能让我回不了家吗？',ok:'呜，又没来得及回家。',no:'看看哪两处是白棋外面的气。',b:['*X.....','oX.....','OXX....','.O*....','OOX....','XX.....',E7]},
+{k:'pick',w:1,say:'自己的棋要被“接不归”了，怎么办？',o:['早一点连回家，别等气变少','等对方打吃了再连'],a:0,ok:'对，气多的时候就要想到回家的路。',no:'等到被打吃，就太晚啦。'}]},
+{t:'追之前先看路',sub:'征子会失败吗',term:'引征 yǐn zhēng · ladder breaker',steps:[
+{k:'ladder',w:1,say:'还记得追着下楼梯的<strong>征子</strong>吗？先热热身，追到底！',ok:'前面没有白棋，征子成功。',no:'从这边追，它会跑掉。换另一边堵。',b:[E9,'......X..','.....*oX.','.......X.',E9,E9,E9,E9,E9]},
+{k:'pick',w:2,goal:'broken',say:'嘿嘿，这次我在楼梯下面放了一位<strong>朋友</strong>。从 A 开始追，还追得到吗？',o:['追得到','追不到，会和朋友连上'],a:1,ok:'对！连上以后气变多，征子就失败了，黑棋还会到处是破绽。',no:'顺着楼梯往右下角走走看，会碰到谁？',b:[E9,'..X......','.XoA.....','.X.......',E9,E9,'......O..',E9,E9]},
+{k:'pick',w:2,goal:'breaker',say:'换我想办法。这里的白棋要被征了，我想先放一位朋友来接应，放 <strong>A</strong> 还是 <strong>B</strong> 有用？',o:['A','B'],a:1,ok:'对，要放在楼梯会经过的路上。这叫<strong>引征</strong>。',no:'征子是斜着往右下角跑的。',b:[E9,'..X...A..','.Xo......','.X.......',E9,'.....B...',E9,E9,E9]}]},
+{t:'漂亮的形状',sub:'虎口、双和笨三角',term:'虎口 hǔ kǒu · tiger’s mouth',steps:[
+{k:'tap',w:1,goal:'mouth',say:'三颗黑棋张开嘴巴，叫<strong>虎口</strong>。白棋要是跳进去，马上只剩一口气！点出老虎的嘴巴。',ok:'嗷呜！白棋不敢进来，所以虎口很牢固。',no:'嘴巴在三颗黑棋中间。',b:[E7,E7,'...X...','..X*X..',E7,E7,E7]},
+{k:'play',w:1,goal:'join',say:'两颗对着两颗，叫<strong>双</strong>。白棋冲进来一边，你该怎么办？',ok:'这边断了走那边，双永远切不断！',no:'两条路，它占了一条，你就走另一条。',b:[E7,E7,'..XX...','..O*...','..XX...',E7,E7]},
+{k:'pick',w:1,goal:'shape',say:'都是三颗棋。左边排成一排，右边挤成一个三角。哪一家的<strong>气更多</strong>？',o:['左边排成一排的','右边挤成三角的','一样多'],a:0,ok:'一排有八口气，三角只有七口。所以挤在一起的叫<strong>愚形</strong>，就是笨笨的形状。',no:'慢慢数，共用的气只能算一次。',b:[E9,E9,'.X....X..','.X....XX.','.X.......',E9,E9,E9,E9]}]},
+{t:'比谁的气长',sub:'互相包围怎么办',term:'对杀 duì shā · capturing race',steps:[
+{k:'kill',d:3,w:1,say:'糟糕，两边<strong>互相包围</strong>了！你有两口气，白棋也有两口气，现在轮到你。快堵它的气！',ok:'一样多的气，先动手的人赢。这叫<strong>对杀</strong>。',no:'别的地方先不管，赶快堵白棋的气。',b:['O.Xo*X.','O.XO*X.','.OOXX..',E7,E7,E7,E7]},
+{k:'kill',d:5,w:1,say:'中间那口气是<strong>两边一起用</strong>的，叫公气。应该先堵外面，还是先堵公气？试试看。',ok:'先堵外面，最后才堵公气，记住啦！',no:'堵公气，也会堵住自己！先堵只属于白棋的气。',b:['O.X.o*X','O.XXO*X','.OOOXXX',E7,E7,E7,E7]},
+{k:'pick',w:2,say:'你有三口气，我有<strong>四口气</strong>，轮到你下。只是互相堵气的话，谁会赢？',o:['我（黑棋）赢','白棋赢'],a:1,ok:'对，你差了一口气。这时候要先想办法长气，或者去下别处。',no:'一人堵一口，数一数谁先没气。'}]},
+{t:'会不会活',sub:'空点的形状很重要',term:'死活 sǐ huó · life and death',steps:[
+{k:'play',w:2,goal:'four',say:'你家里有<strong>一排四个</strong>空点。我跳进来捣乱！快下一颗，做出两只眼。',ok:'活了！一排四个叫<strong>直四</strong>，对方先下，你也能活。',no:'白棋占了中间一个点，你要占中间的另一个。',b:['OX.O*.XO.','OXXXXXXO.','OOOOOOOO.',E9,E9,E9,E9,E9,E9]},
+{k:'kill',d:7,w:1,say:'白棋家里有三个空点，<strong>拐了个弯</strong>。抢先下在哪里，它就活不了？',ok:'拐弯的那个点最要紧。白棋做不出两只眼。',no:'找三个空点最中间的那个，就是拐弯的地方。',b:['*.oX...','.OOX...','OOXX...','XXX....',E7,E7,E7]},
+{k:'pick',w:1,goal:'square',say:'黑棋家里有<strong>四方方</strong>的四个空点。黑棋先下，能做出两只眼吗？',o:['能，四个点够多了','不能，方方的只能算一只眼'],a:1,ok:'对！方块四是死形，所以围眼的时候别围成方块。',no:'在脑子里下一颗试试，剩下的空点还是连在一起。',b:['..XO...','..XO...','XXXO...','OOOO...',E7,E7,E7]},
+{k:'pick',w:2,say:'一排<strong>三个</strong>空点，是死还是活？',o:['一定活','一定死','看谁先下到中间'],a:2,ok:'没错，谁先下到中间，谁就成功。',no:'想想第八课，那颗最要紧的棋下在哪里？',b:['OX...XO','OXXXXXO','.OOOOO.',E7,E7,E7,E7]}]},
+{t:'开局怎么下',sub:'角、边、中间',term:'布局 bù jú · opening',steps:[
+{k:'play',w:1,say:'大棋盘开始啦！三个角都有人了，还有<strong>一个角空着</strong>。你会下哪里？',ok:'好！空着的角最大，先占角。',no:'哪个角还没有棋子？下在从边上数第三、第四条线。',b:['.............','.............','.............','...X.....O...','.............','.............','.............','.............','.............','...O.....**..','.........**..','.............','.............']},
+{k:'play',w:1,say:'占完角，就往<strong>边上</strong>伸展。从这颗棋<strong>隔两格</strong>，在同一条线上再下一颗。',ok:'这叫<strong>拆二</strong>。隔得不远不近，白棋很难切断。',no:'在同一条横线上，中间空出两个点。',b:['.............','.............','.............','.............','.............','.............','.............','.............','.............','.............','...*..X..*...','.............','.............']},
+{k:'pick',w:2,say:'刚开始下棋时，占地方的顺序通常是什么？',o:['中间 → 边 → 角','角 → 边 → 中间','哪里都一样'],a:1,ok:'金角、银边、草肚皮，你都记得！',no:'想一想，哪里围地用的棋子最少？'},
+{k:'pick',w:1,say:'白棋刚下一颗，离你很远。你应该？',o:['每次都跟着它，紧贴着下','先看看有没有危险，没有就去抢最大的地方'],a:1,ok:'对，不用总跟着对方跑。',no:'总跟在后面，大地方就都被它占走啦。'}]},
+{t:'收尾的本领',sub:'最后几步也很值钱',term:'官子 guān zǐ · endgame',steps:[
+{k:'play',w:1,goal:'cap',say:'地盘差不多分好了，只剩一些<strong>边界</strong>，这时候的棋叫官子。先挑<strong>最大的</strong>下！',ok:'吃到两颗，还多了地盘。上面那个空点小多了。',no:'那里也能下，可是很小。看看哪里有正在害怕的白棋。',b:['..X.O..','..XOO..','.XXO...','..XO.O.','.XXXO..','.XXXOO.','.XOO*O.']},
+{k:'pick',w:2,say:'你下了一颗，我<strong>一定要回答</strong>，不然损失很大。回答完，又轮到你。这样的棋叫什么？',o:['先手','后手'],a:0,ok:'对！<strong>先手</strong>的官子要早点下，因为下完还是轮到你。',no:'主动权还在你手里，所以是……'},
+{k:'play',w:1,goal:'close',say:'小心最后一个<strong>洞</strong>！补上它，地盘才真正是你的。',ok:'补好了。下完以前，再检查一遍篱笆。',no:'沿着黑棋的篱笆走一圈，看看哪里断开了。',b:['..X....','..XO...','..*O...','..XO...','XXXO...','OOO....',E7]}]},
+{t:'小棋手三问',sub:'每一步都先想一想',term:'复盘 fù pán · game review',steps:[
+{k:'play',w:1,goal:'run',say:'每次下棋前，问自己三个问题。第一问：<strong>我有危险吗？</strong>',ok:'救出三颗！先保护好自己。',no:'找找谁在冒汗，给它多一点气。',b:[E9,E9,'...OOO...','..OXXX*..','...OOO...',E9,E9,E9,E9]},
+{k:'play',w:1,goal:'cap',say:'第二问：<strong>对方有危险吗？</strong>',ok:'吃掉啦！有便宜就要抓住。',no:'找正在害怕的白棋。',b:[E9,'.....XX..','....XOO*.','..X..XX..',E9,'..O...O..',E9,E9,E9]},
+{k:'play',w:1,say:'第三问：两边都没有危险，那么<strong>哪里最大？</strong>',ok:'空着的角最大，太会选了！',no:'找一找，哪个角附近还没有棋子？',b:[E9,E9,'..X...O..',E9,E9,E9,'..O...*..',E9,E9]},
+{k:'pick',w:2,say:'下完一盘棋，怎么做<strong>进步最快</strong>？',o:['马上再下十盘','把棋重新摆一遍，看看哪里可以下得更好'],a:1,ok:'这叫<strong>复盘</strong>，高手都这样做。对战结束后，拖动滑块就能复盘。恭喜你学完全部进阶课！',no:'想一想，怎么才能发现自己的错误？'}]}
+];
+// 闯关对手：rule 玩法，n 棋盘，sims 思考次数，slip 走神的机会
+const RIVALS=[
+{t:'小豆',say:'我刚学会吃子，请多指教！',rule:'cap',n:7,sims:40,slip:.6},
+{t:'圆圆',say:'我吃子可快了，小心哦！',rule:'cap',n:7,sims:120,slip:.25},
+{t:'糯糯',say:'来围地盘吧，小棋盘上见！',rule:'area',n:7,sims:80,slip:.45},
+{t:'石头',say:'我下得慢，但是很稳。',rule:'area',n:9,sims:100,slip:.4},
+{t:'阿棋',say:'听说你很会吃子？让我看看。',rule:'area',n:9,sims:300,slip:.12},
+{t:'闪电',say:'看我的快棋！',rule:'area',n:9,sims:1200,slip:0},
+{t:'山爷爷',say:'呵呵，孩子，慢慢想。',rule:'area',n:9,sims:6000,ms:3500,slip:0},
+{t:'龙龙',say:'能走到这里，你很厉害！',rule:'area',n:13,sims:6000,ms:5000,slip:0}];
+function parse(rows){const n=rows.length,g=mkG(n),m={ans:[],dot:[],tri:[],lab:{}};rows.join('').split('').forEach((c,p)=>{if('Xx'.includes(c))g.b[p]=1;if('Oo'.includes(c))g.b[p]=2;if('xo'.includes(c))m.tri.push(p);if(c==='*')m.ans.push(p);if(c==='+')m.dot.push(p);if('AB'.includes(c))m.lab[p]=c});return{g,m}}
+</script>
+<script id="app">
+{
+const $=i=>document.getElementById(i),KEY='go-for-kids-v1';
+let S={done:{},at:{},sound:true,voice:false,faces:true,name:'',game:null,wins:{},set:{mode:'quest',rule:'cap',opp:'1',n:7}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.set={mode:'quest',...S.set};if(S.set.opp==='p')S.set.opp='1';if(S.set.n>13)S.set.n=9;S.wins=S.wins||{};
+const BASE=9,cleared=k=>LESSONS.slice(0,k).every((_,i)=>S.done[i]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// 声音
+let AC;function snd(k){if(!S.sound)return;try{AC=AC||new (window.AudioContext||webkitAudioContext)();AC.resume();const t=AC.currentTime,note=(f,at,d,ty,v)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);a.gain.setValueAtTime(v,t+at);a.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(a).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
+if(k==='put'){note(900,0,.05,'triangle',.3);note(240,0,.09,'sine',.35)}if(k==='cap')[660,880,1180].forEach((f,i)=>note(f,i*.07,.14,'triangle',.2));if(k==='ok')[523,659,784,1047].forEach((f,i)=>note(f,.12+i*.09,.2,'triangle',.18));if(k==='no')note(190,0,.2,'sine',.25)}catch(e){}}
+const canTalk='speechSynthesis'in window;
+function speak(h){if(!canTalk)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(h.replace(/<[^>]+>/g,''));u.lang='zh-CN';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+const hush=()=>canTalk&&speechSynthesis.cancel();
+// 棋子和表情
+function stone(x,y,c,o={}){const r=o.r||18.4,k=r/18.4,ey=c===1?'#fff':'#2a2026',mo=c===1?'#ffd9cf':'#2a2026',m=o.mood;let f='';
+if(m){const pu=c===1?`<circle cx="-5.6" cy="-1.6" r="1.7" fill="#1a141c"/><circle cx="6.4" cy="-1.6" r="1.7" fill="#1a141c"/>`:`<circle cx="-5" cy="-3" r="1" fill="#fff"/><circle cx="7" cy="-3" r="1" fill="#fff"/>`,R=m===3?4.1:3.2;
+f=`<circle cx="-10.5" cy="4" r="2.7" fill="#ff7a66" opacity=".7"/><circle cx="10.5" cy="4" r="2.7" fill="#ff7a66" opacity=".7"/><circle cx="-6" cy="-2" r="${R}" fill="${ey}"/><circle cx="6" cy="-2" r="${R}" fill="${ey}"/>${pu}`+(m===1?`<path d="M-4.5 4.5q4.500 5 9 0" fill="none" stroke="${mo}" stroke-width="2" stroke-linecap="round"/>`:m===2?`<path d="M-3.500 6.500h7" stroke="${mo}" stroke-width="2" stroke-linecap="round"/>`:`<ellipse cy="8" rx="3" ry="3.800" fill="${c===1?'#ff8d78':'#8d2a1c'}"/><path d="M-10-7.500l5-2M10-7.500l-5-2" stroke="${mo}" stroke-width="1.700" stroke-linecap="round"/><path d="M14-15q4 6 0 7.500q-4-1.500 0-7.500" fill="#46b4e8" stroke="#fff" stroke-width=".7"/>`)}
+return `<g transform="translate(${x} ${y}) scale(${k})"><g class="${o.cls||''}">${o.flat?'':'<ellipse cx="1.500" cy="3" rx="18.400" ry="18.400" fill="#5d3207" opacity=".38"/>'}<circle r="18.400" fill="url(#${c===1?'gb':'gw'})"/>${f}${o.tri&&!m?`<path d="M0-8l8 13h-16z" fill="none" stroke="${c===1?'#fff':'#241712'}" stroke-width="2.500"/>`:''}</g></g>`}
+const face=(el,c,m=1)=>{el.innerHTML=stone(0,0,c,{mood:m,r:21,flat:1})};
+// 画棋盘
+function Board(svg,tap){let st={n:9},cur=-1;const O=30,C=40;
+const xy=p=>[O+p%st.n*C,O+(p/st.n|0)*C];
+function draw(s){st=s;const n=s.n,W=O*2+(n-1)*C,b=s.g.b;svg.setAttribute('viewBox',`0 0 ${W} ${W+9}`);
+let h=`<rect y="9" width="${W}" height="${W}" rx="8" fill="#a5651f"/><rect width="${W}" height="${W}" rx="8" fill="url(#wood)"/><path d="${Array.from({length:n},(_,i)=>`M${O} ${O+i*C}H${W-O}M${O+i*C} ${O}V${W-O}`).join('')}" stroke="#5d3207" stroke-width="1.500" fill="none"/><rect x="${O}" y="${O}" width="${W-2*O}" height="${W-2*O}" fill="none" stroke="#5d3207" stroke-width="3"/>`;
+const hs=n===19?[3,9,15]:n===13?[3,6,9]:n===9?[2,4,6]:n===7?[3]:[2];for(const i of hs)for(const j of hs)if(n!==9&&n!==13||(i===4||i===6&&n===13)===(j===4||j===6&&n===13))h+=`<circle cx="${O+i*C}" cy="${O+j*C}" r="4" fill="#5d3207"/>`;
+for(const p of s.dot||[]){const[x,y]=xy(p);h+=`<circle cx="${x}" cy="${y}" r="9" fill="#d0321d" opacity=".85"/>`}
+for(const p in s.lab||{}){const[x,y]=xy(+p);h+=`<circle cx="${x}" cy="${y}" r="15" fill="#fffefa" stroke="#d0321d" stroke-width="2.500"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#b92513">${s.lab[p]}</text>`}
+const mood=new Map();if(s.faces)b.forEach((c,p)=>{if(c&&!mood.has(p)){const t=grp(s.g,p),L=t.l.length;for(const q of t.s)mood.set(q,L<2?3:L<3?2:1)}});
+b.forEach((c,p)=>{if(!c)return;const[x,y]=xy(p),dead=s.dead&&s.dead.has(p);h+=`<g${dead?' opacity=".38"':''}>`+stone(x,y,c,{mood:dead?0:mood.get(p),tri:(s.tri||[]).includes(p),cls:p===s.last&&s.anim?'drop':p===s.bad?'bad':''})+'</g>';if(p===s.last)h+=`<circle cx="${x}" cy="${y}" r="20.500" fill="none" stroke="#d0321d" stroke-width="2.500"/>`;if((s.tri||[]).includes(p)&&s.faces)h+=`<path d="M${x-6} ${y-29}h12l-6 8z" fill="#d0321d"/>`});
+if(s.own)s.own.forEach((o,p)=>{if(o&&(!b[p]||s.dead.has(p))){const[x,y]=xy(p);h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${o===1?'#241b27':'#fff'}" stroke="${o===1?'#fff':'#5d3207'}" stroke-width="1.500"/>`}});
+for(const p of s.hit||[]){const[x,y]=xy(p);h+=`<circle cx="${x}" cy="${y}" r="12" fill="#0b6157"/><path d="M${x-6} ${y}l4 5 8-9" fill="none" stroke="#fff" stroke-width="3"/>`}
+for(const p of s.hint||[]){const[x,y]=xy(p);h+=`<circle class="hint" cx="${x}" cy="${y}" r="13" fill="none" stroke="#d0321d" stroke-width="5"/>`}
+for(const q of s.ghost||[]){const[x,y]=xy(q.p);h+=stone(x,y,q.c,{mood:3,cls:'bye',flat:1})}
+h+=`<rect class="cur" width="38" height="38" rx="8" fill="none" stroke="#0b6157" stroke-width="4" visibility="hidden"/>`;svg.innerHTML=h;showCur()}
+function showCur(){const r=svg.querySelector('.cur');if(r&&cur>=0&&cur<st.n**2&&document.activeElement===svg&&keys){const[x,y]=xy(cur);r.setAttribute('x',x-19);r.setAttribute('y',y-19);r.setAttribute('visibility','visible')}}
+let keys=false;
+svg.addEventListener('click',e=>{keys=false;const r=svg.getBoundingClientRect(),k=(O*2+(st.n-1)*C)/r.width,x=((e.clientX-r.left)*k-O)/C,y=((e.clientY-r.top)*k-O)/C,i=Math.round(x),j=Math.round(y);if(i<0||j<0||i>=st.n||j>=st.n)return;tap(j*st.n+i,Math.min(Math.abs(x-i),Math.abs(y-j))>.33)});
+svg.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],n=st.n;if(d){e.preventDefault();keys=true;if(cur<0||cur>=n*n)cur=n*n>>1;else{const x=Math.max(0,Math.min(n-1,cur%n+d[0])),y=Math.max(0,Math.min(n-1,(cur/n|0)+d[1]));cur=y*n+x}showCur()}else if((e.key==='Enter'||e.key===' ')&&cur>=0){e.preventDefault();tap(cur,false)}});
+svg.addEventListener('blur',()=>{const r=svg.querySelector('.cur');if(r)r.setAttribute('visibility','hidden')});
+return{draw}}
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.700 7.200.8-5.400 4.900 1.500 7.200L12 18l-6.300 3.600 1.500-7.200L1.800 9.500 9 8.700z" fill="${on?'#d0321d':'none'}" stroke="currentColor" stroke-width="1.600"/></svg>`;
+const stars=k=>`<span class="stars" role="img" aria-label="${k} 颗星">${[1,2,3].map(i=>star(i<=k)).join('')}</span>`;
+// 首页
+function home(){const nx=LESSONS.findIndex((_,i)=>!S.done[i]),all=nx<0,any=Object.keys(S.done).length||Object.keys(S.at).length;
+$('cont').href=all?'#play':'#lesson-'+(nx+1);$('cont').textContent=all?'去下一盘棋':any?`接着学第 ${nx+1} 课`:'开始第一课';$('certlink').hidden=!cleared(BASE);
+const cell=(l,i)=>`<li><a href="#lesson-${i+1}" class="${i===nx?'now':''}"><b class="${i%2?'wht':'blk'}">${i+1}</b><span>${l.t}<small>${S.done[i]?stars(S.done[i]):l.sub}</small></span></a></li>`;$('map').innerHTML=LESSONS.slice(0,BASE).map(cell).join('');$('map2').innerHTML=LESSONS.slice(BASE).map((l,i)=>cell(l,i+BASE)).join('')}
+{let g='';const hw=y=>.93*(230+60*(y-204)/196);for(let i=0;i<=8;i++){const t=i/8,y=216+172*(t*t*.45+t*.55),k=(i-4)/4;g+=`M${310+k*hw(216)} 216L${310+k*hw(388)} 388M${310-hw(y)} ${y}H${310+hw(y)}`}
+$('poster').innerHTML=`<circle cx="318" cy="180" r="172" fill="#fff" opacity=".28"/><path d="M80 204H540L600 400H20z" fill="url(#wood)"/><path d="M20 400H600V420H20z" fill="#a5651f"/><path d="${g}" stroke="#5d3207" stroke-width="2.200" fill="none"/><ellipse cx="235" cy="312" rx="112" ry="22" fill="#5d3207" opacity=".4"/><ellipse cx="428" cy="342" rx="92" ry="19" fill="#5d3207" opacity=".4"/>`+stone(218,196,1,{r:118,mood:1,flat:1})+stone(418,248,2,{r:92,mood:1,flat:1})+`<ellipse cx="172" cy="118" rx="26" ry="13" fill="#fff" opacity=".3" transform="rotate(-38 172 118)"/>`}
+// 上课
+let L=0,I=0,G,M,P={},miss=0,lk=0,tm=0;
+const lb=Board($('lb'),onTap),step=()=>LESSONS[L].steps[I];
+function rows(){for(let i=I;i>=0;i--)if(LESSONS[L].steps[i].b)return LESSONS[L].steps[i].b}
+function fb(t,c){$('lfb').innerHTML=t||'';$('lfb').className='fb '+(c||'')}
+function drawL(x={}){lb.draw({n:G.n,g:G,faces:true,tri:M.tri,dot:M.dot,lab:M.lab,last:P.last,hit:P.hit,hint:P.hint,...x})}
+function load(l,i,keep){L=l;I=i;lk++;clearTimeout(tm);hush();const s=step(),r=parse(rows());G=r.g;M=r.m;P={d:s.d,hit:[],ok:s.k==='talk',i:0,cnt:0,bad:0};if(!keep&&i===0)miss=0;S.at[l]=i;save();
+$('lt').textContent=`第 ${l+1} 课 ${LESSONS[l].t}`;$('dots').setAttribute('aria-label',`第 ${i+1} 步，共 ${LESSONS[l].steps.length} 步`);$('dots').innerHTML=LESSONS[l].steps.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('');
+face($('lface'),s.w);$('ltext').innerHTML=s.say;$('lterm').hidden=i>1;$('lterm').textContent=LESSONS[l].term;fb('');
+$('lopts').innerHTML='';if(s.k==='pick')s.o.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(j,b);$('lopts').append(b)});
+btns();drawL();if(S.voice)speak(s.say)}
+function btns(){const s=step();$('lprev').disabled=I===0;const end=I===LESSONS[L].steps.length-1;$('lnext').textContent=P.ok?(end?'完成这一课':'下一步'):'先跳过';$('lnext').classList.toggle('go',!!P.ok);$('lhint').hidden=P.ok||s.k==='pick'||s.k==='free';$('lagain').hidden=s.k==='talk'}
+function win(){P.ok=true;P.hint=[];fb(step().ok,'ok');snd('ok');btns();if(S.voice)speak(step().ok)}
+function wrong(t){miss++;P.bad++;snd('no');fb(t,'no');if(P.bad>1)P.hint=want();if(S.voice)speak(t)}
+function want(){const s=step();if(s.k==='seq'){const[x,y]=s.seq[P.i];return[y*G.n+x]}if(s.k==='tap')return M.ans.filter(p=>!P.hit.includes(p)).slice(0,1);if(s.k==='ladder'){const t=grp(G,M.tri[0]).l;return t.filter(q=>{const h=cp(G);return put(h,q,1)&&(!h.b[M.tri[0]]||ladderOk(h,M.tri[0]))})}if(s.k==='solo')return grp(G,M.tri[0]).l.slice(0,1);if(s.k==='kill')return killers(G,M.tri[0],1,P.d);if(s.any)return[24];return M.ans.slice(0,s.k==='play'&&M.ans.length>4?4:9)}
+function lay(p,c){const ob=G.b.slice(),r=put(G,p,c);if(r){P.last=p;snd('put');if(r.length)snd('cap');M.dot=[];drawL({anim:true,ghost:r.map(q=>({p:q,c:ob[q]}))})}return r}
+function later(f,ms){const k=lk;P.busy=true;tm=setTimeout(()=>{if(k===lk){P.busy=false;f()}},ms)}
+function tryBad(p,t){const o=cp(G),pl=P.last;G.ko=-1;const r=put(G,p,1);wrong(r?t:'这里不能下：下进去一口气都没有。');if(r){drawL({bad:p});later(()=>{G=o;P.last=pl;drawL()},800)}else drawL()}
+function onTap(p,off){const s=step();if(P.ok||P.busy)return;
+if(s.k==='pick'){fb('这题在旁边选答案哦。');return}
+if(s.k==='tap'){if(P.hit.includes(p))return;if(M.ans.includes(p)){P.hit.push(p);snd('put');fb(`找到 ${P.hit.length} 个了，${P.hit.length<M.ans.length?'还有吗？':''}`);P.hint=[];if(P.hit.length===M.ans.length)win()}else wrong(s.no);drawL();return}
+if(G.b[p]){fb('这里已经有棋子啦，换个空的交叉点。','no');return}
+if(s.strict&&off){fb('你点到格子里啦，瞄准线的交叉点。','no');snd('no');return}
+if(s.k==='play'){if(s.any||M.ans.includes(p)){lay(p,1);win()}else tryBad(p,s.no);return}
+if(s.k==='solo'){const r=lay(p,1);if(!r)return;if(!G.b[M.tri[0]]){M.tri=[];win();return}const n=grp(G,M.tri[0]).l.length;P.hint=[];fb(n===1?'只剩最后一口气了！':`糯糯还有 ${n} 口气。`);return}
+if(s.k==='free'){const r=lay(p,1);if(!r){fb('这里没有气，换个地方。','no');return}P.cnt++;fb('轮到糯糯……');later(()=>{const o=[];for(let q=0;q<G.n**2;q++)if(!G.b[q]&&Math.max(Math.abs(q%G.n-p%G.n),Math.abs((q/G.n|0)-(p/G.n|0)))===2)o.push(q);lay(o[Math.random()*o.length|0],2);if(P.cnt>=s.n)win();else fb(`又轮到你了，还有 ${s.n-P.cnt} 颗。`)},650);return}
+if(s.k==='seq'){const at=([x,y])=>y*G.n+x;if(p!==at(s.seq[P.i])){tryBad(p,P.i?'差一点！看看白棋哪里还能逃。':s.no);return}lay(p,1);P.hint=[];P.i++;if(P.i>=s.seq.length){win();return}fb('好棋！');later(()=>{lay(at(s.seq[P.i]),2);const m=s.mid[(P.i-1)/2];P.i++;fb(m)},800);return}
+if(s.k==='kill'){const t=M.tri[0],h=cp(G),r=put(h,p,1);if(!r||h.b[t]&&!dfn(h,t,1,P.d-1)){tryBad(p,P.i?'差一点！这样它就跑掉了，再想想。':s.no);return}
+lay(p,1);P.hint=[];P.i++;P.d-=2;if(!G.b[t]){M.tri=[];win();return}fb('好棋！看糯糯怎么办。');later(()=>{const q=resist(G,t,1,P.d);if(q>=0)lay(q,2);fb('轮到你了，继续！')},800);return}
+if(s.k==='ladder'){const t=M.tri[0],h=cp(G),r=put(h,p,1);if(!r||h.b[t]&&(grp(h,t).l.length!==1||!ladderOk(h,t))){tryBad(p,r&&grp(h,t).l.length!==1?'要紧紧贴着它打吃，不然它就跑了。':s.no);return}
+lay(p,1);P.hint=[];if(!G.b[t]){M.tri=[];win();return}fb('打吃！');later(()=>{lay(grp(G,t).l[0],2);fb(grp(G,t).l.length===1?'它没路跑了，吃掉它！':'它跑了一步，继续追！')},650)}}
+function pick(j,b){const s=step();if(P.ok)return;if(j===s.a){b.classList.add('right');win()}else{b.classList.add('wrong');b.disabled=true;wrong(s.no)}}
+$('lnext').onclick=()=>{if(!P.ok)miss+=2;if(I<LESSONS[L].steps.length-1){load(L,I+1,true);return}
+const k=miss<2?3:miss<6?2:1;S.done[L]=Math.max(S.done[L]||0,k);S.at[L]=0;save();const l=L;if(l===BASE-1&&cleared(BASE)||l===LESSONS.length-1&&cleared(LESSONS.length)){location.hash='certificate';return}finish(l,k)};
+function finish(l,k){lk++;hush();snd('ok');const more=l<LESSONS.length-1;P={ok:true,busy:true};$('dots').innerHTML=LESSONS[l].steps.map(()=>'<i class="d"></i>').join('');$('ltext').innerHTML=`${LESSONS[l].t}，学会啦！得到 ${stars(k)}`;$('lterm').hidden=true;fb('');$('lopts').innerHTML='';for(const i of['lhint'])$(i).hidden=true;
+$('lopts').innerHTML=`${more?`<a class="btn go" href="#lesson-${l+2}">学第 ${l+2} 课：${LESSONS[l+1].t}</a>`:''}${l>1?'<a class="btn" href="#play">先去对战</a>':''}<a class="btn" href="#home">回到首页</a>`;$('lnext').hidden=true;done=true}
+let done=false;
+$('lprev').onclick=()=>{if(done)openL(L,LESSONS[L].steps.length-1);else load(L,I-1,true)};
+$('lagain').onclick=()=>openL(L,done?0:I);
+$('lhint').onclick=()=>{P.hint=want();drawL();fb(step().no||'看红圈圈的地方。')};
+$('lread').onclick=()=>speak($('ltext').textContent+' '+$('lfb').textContent);$('lread').hidden=!canTalk;
+function openL(l,i){done=false;$('lnext').hidden=false;load(l,Math.min(i,LESSONS[l].steps.length-1),i>0)}
+// 对局
+const OPT={mode:[['quest','闯关'],['free','自己选难度']],rule:[['cap','吃子小擂台'],['area','围地盘']],opp:[['1','电脑 轻松'],['2','电脑 普通'],['3','电脑 认真']],n:[[7,'7 路'],[9,'9 路'],[13,'13 路']]};
+const FREE={1:{sims:120,slip:.3},2:{sims:700},3:{sims:9000,ms:2200}};
+// 每位对手的小装扮
+const DECO=['<path d="M0-20q-2-7 3-9M0-20q7-4 9 1q-6 4-9-1" stroke="#3f9b4b" stroke-width="2.500" fill="#6cc471"/>','<path d="M0-19l-10-6v11zM0-19l10-6v11z" fill="#e8527a"/><circle cy="-19" r="3" fill="#fff"/>','<path d="M-15-12a19 19 0 0 1 30 0z" fill="#d0321d"/><circle cy="-23" r="4" fill="#fff"/>','<path d="M-16-10h32l-5-10h-22z" fill="#7b7f8c"/>','<g fill="none" stroke="#1f6fa8" stroke-width="2.200"><circle cx="-6" cy="-2" r="5.800"/><circle cx="6" cy="-2" r="5.800"/></g>','<path d="M3-29l-9 12h7l-3 9 11-13h-7z" fill="#ffb300" stroke="#8a5300"/>','<path d="M-9 8q9 5 18 0q-1 15-9 17q-8-2-9-17" fill="#c9ccd4"/><path d="M-11-8q5-4 9 0M2-8q5-4 9 0" stroke="#aeb3bd" stroke-width="3" fill="none"/>','<path d="M-13-13l-4-14 11 8zM13-13l4-14-11 8z" fill="#2f9e6e"/><path d="M-5-18l5-9 5 9z" fill="#f08a24"/>'];
+const rival=(i,m=1)=>stone(0,0,2,{mood:m,flat:1})+DECO[i];
+let T=null,old=null,tok=0,busy=false,hintP=[],pmsg='',view=-1;
+const pb=Board($('pb'),pTap),isAI=()=>T.opp!=='p';
+const open_=i=>i===0||S.wins[i-1];
+function segs(){for(const k in OPT)$('s-'+k).innerHTML=OPT[k].map(([v,t])=>`<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}" ${String(S.set[k])===String(v)?'checked':''}><span>${t}</span></label>`).join('');
+const m=S.set.mode;$('m-quest').hidden=m!=='quest';$('f-opp').hidden=m!=='free';for(const k of['rule','n'])$('s-'+k).parentNode.hidden=m==='quest';$('pnew').hidden=m==='quest';
+$('m-quest').innerHTML=RIVALS.map((r,i)=>`<button id="riv-${i}" data-i="${i}" ${open_(i)?'':'disabled'} aria-pressed="${!!T&&T.q===i}"><svg viewBox="-24 -31 48 58" aria-hidden="true">${rival(i)}</svg>${r.t}<small>${S.wins[i]?'赢过啦':open_(i)?(r.rule==='cap'?'比吃子':r.n+' 路围地'):'先赢前一位'}</small></button>`).join('');}
+$('m-quest').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.i)};
+$('setup').addEventListener('change',e=>{const k=e.target.name,v=e.target.value;if(!OPT[k])return;S.set[k]=k==='n'?+v:v;if(k==='rule')S.set.n=v==='cap'?7:9;save();segs();$(`${k}-${v}`)?.focus()});
+function fresh(rule,n,opp,q){const g=mkG(n);if(rule==='cap'){const m=n>>1;g.b[m*n+m]=1;g.b[(m-1)*n+m-1]=1;g.b[(m-1)*n+m]=2;g.b[m*n+m-1]=2}return{rule,opp,n,q,un:0,ph:'play',h:[{b:[...g.b],ko:-1,t:1,last:-1,cb:0,cw:0,ps:0}]}}
+function reset(){tok++;busy=false;hintP=[];pmsg='';view=-1}
+function start(q){if(T&&T.h.length>1&&T.ph==='play')old=T;const s=S.set,r=RIVALS[q];T=r?fresh(r.rule,r.n,'q',q):fresh(s.rule,s.n,s.opp);reset();keep();segs();drawP();$('ptitle').scrollIntoView({block:'nearest'})}
+const top_=()=>T.h[T.h.length-1],gOf=s=>({n:T.n,b:Uint8Array.from(s.b),ko:s.ko});
+function keep(){S.game=T;save()}
+function repeat(b){const k=b.join('');return T.h.some(s=>s.b.join('')===k)}
+function legal(p,c){const g=gOf(top_());return!!put(g,p,c)&&!repeat(g.b)}
+// 走一步，只改数据，不画图
+function apply(p){const s=top_(),g=gOf(s),c=s.t,ns={b:null,ko:-1,t:3-c,last:p,cb:s.cb,cw:s.cw,ps:0};let r=[];
+if(p<0){ns.b=s.b;ns.ps=s.ps+1;T.h.push(ns);if(ns.ps>1){if(T.rule==='cap'){T.ph='over';T.win=0}else T.ph='count'}return{ghost:r}}
+if(p===g.ko)return{err:'这是打劫，不能马上吃回来。先到别处下一颗。'};if(g.b[p])return{err:'这里已经有棋子啦。'};r=put(g,p,c);if(!r)return{err:'这里不能下：下进去一口气都没有。'};if(repeat(g.b))return{err:'棋盘不能变回之前的样子，换个地方下吧。'};
+ns.b=[...g.b];ns.ko=g.ko;if(c===1)ns.cb+=r.length;else ns.cw+=r.length;T.h.push(ns);if(r.length&&T.rule==='cap'){T.ph='over';T.win=c}return{ghost:r.map(q=>({p:q,c:3-c}))}}
+function move(p){hintP=[];const x=apply(p);if(x.err)return x.err;if(p>=0){snd('put');if(x.ghost.length)snd('cap')}
+if(T.ph==='count'){T.dead=[...deadStones(gOf(top_()))];const a=area(gOf(top_()),new Set(T.dead));T.win=a.B>a.W?1:a.W>a.B?2:0}
+if(T.ph!=='play'&&T.q>=0&&T.win===1&&!S.wins[T.q]){S.wins[T.q]=1;T.first=1;snd('ok');save();segs()}
+keep();drawP({anim:true,ghost:x.ghost});return''}
+const name=c=>isAI()?(c===1?'你':T.q>=0?RIVALS[T.q].t:'糯糯'):(c===1?'黑棋':'白棋');
+function drawP(x={}){const end=T.ph!=='play',max=T.h.length-1,back=end&&view>=0&&view<max,s=back?T.h[view]:top_(),g=gOf(s),cnt=T.ph==='count',dead=new Set(cnt&&!back?T.dead:[]),a=cnt?area(gOf(top_()),new Set(T.dead)):null,ai=isAI(),cap=T.rule==='cap',R=RIVALS[T.q];
+pb.draw({n:T.n,g,faces:S.faces,last:s.last,hint:hintP,dead,own:!back&&a&&a.own,...x});
+$('ptitle').textContent=R?`第 ${T.q+1} 关：${R.t}`:cap?'吃子小擂台':'围地盘';let t,f='',w=s.t;
+if(T.ph==='over'){w=T.win||1;t=T.win?(ai?(T.win===1?'你先吃到了，你赢啦！':`${name(2)}先吃到了。没关系，再来一盘！`):name(T.win)+'先吃到，赢啦！'):'两边都停了，这盘是平局。'}
+else if(cnt){const d=a.B-a.W;w=d<0?2:1;t=`下完啦！黑棋占了 <strong>${a.B}</strong>，白棋占了 <strong>${a.W}</strong>。${d?(ai?(d>0?`你赢了 ${d} 个点！`:`${name(2)}多 ${-d} 个点，再来一盘！`):`${d>0?'黑棋':'白棋'}赢了！`):'一样多，平局！'}`;f='半透明的是死棋。要是数错了，点一下那颗棋就能改。'}
+else{const first=T.h.length<2;t=s.t===2&&ai?`${name(2)}在想……`:`${first&&R?`“${R.say}”<br>`:''}轮到${name(s.t)}了${isAI()&&first?'，你拿黑棋':''}。${first?(cap?'谁先吃到一颗，谁就赢。中间的棋子已经摆好了。':'占的地方大就赢。先去靠近角的地方吧。'):''}`;if(s.ps)f=`${name(3-s.t)}停了一手。两边都停，这盘就下完了。`;if(ai)w=2}
+if(end&&T.q>=0&&T.first)f=T.q<RIVALS.length-1?`过关！下一位对手${RIVALS[T.q+1].t}在等你。`:'全部过关！八位对手都输给你啦！';
+if(back)f=`这是第 ${view} 手。想一想，这一步还能下哪里？`;
+$('ptext').innerHTML=t;$('pfb').textContent=pmsg||f;$('pfb').className='fb '+(pmsg?'no':end&&T.first?'ok':'');
+if(R&&w===2||R&&!end)$('pface').innerHTML=rival(T.q,end&&T.win===1?2:1);else face($('pface'),w);
+$('pscore').innerHTML=[['blk','黑棋吃掉',s.cb],['wht','白棋吃掉',s.cw]].map(([c,l,v])=>`<div class="${c}">${l}<b>${v}</b></div>`).join('');
+$('rev').hidden=!end||max<1;$('revr').max=max;$('revr').value=back?view:max;$('revt').textContent=`${back?view:max} / ${max} 手`;
+const my=!end&&!busy,q=T.q>=0;$('pundo').disabled=T.h.length<(ai?3:2)&&!(end&&max>0)||q&&(T.un>=3||end&&T.win===1);$('pundo').textContent=q?`悔棋（还有 ${3-T.un} 次）`:'悔棋';$('ppass').hidden=$('phint').hidden=end;$('ppass').disabled=$('phint').disabled=!my;$('presume').hidden=!cnt||q&&T.win===1;$('pback').hidden=!old;$('pface-t').textContent=S.faces?'隐藏表情':'显示表情'}
+$('revr').oninput=e=>{view=+e.target.value;drawP()};
+async function ai(){if(!isAI()||T.ph!=='play'||top_().t!==2)return;busy=true;const k=++tok,s=top_(),o=T.q>=0?RIVALS[T.q]:FREE[T.opp]||FREE[1];drawP();await new Promise(r=>setTimeout(r,450));if(k!==tok)return;
+let p=-1;const g=gOf(s);if(T.rule==='area'&&s.ps){const a=area(g,deadStones(g));if(a.W>a.B&&g.b.filter(v=>v).length>T.n*T.n*.35)p=-2}
+if(p===-1)p=await think(g,2,s.last,{sims:o.sims,ms:o.ms,slip:o.slip,rule:T.rule,ok:p=>legal(p,2)});if(k!==tok)return;busy=false;pmsg='';if(move(Math.max(p,-1)))move(-1)}
+function pTap(p){if(T.ph!=='play'&&view>=0&&view<T.h.length-1)return;if(T.ph==='count'){const g=gOf(top_());if(!g.b[p])return;const d=new Set(T.dead),on=d.has(p);for(const q of grp(g,p).s)on?d.delete(q):d.add(q);T.dead=[...d];keep();drawP();return}
+if(T.ph!=='play'||busy)return;
+pmsg=move(p);if(pmsg){snd('no');drawP();return}ai()}
+$('ppass').onclick=()=>{pmsg='';move(-1);ai()};
+$('pundo').onclick=()=>{const was=T.ph;reset();if(T.q>=0)T.un++;T.ph='play';delete T.win;T.h.pop();if(isAI())while(T.h.length>1&&top_().t===2)T.h.pop();if(was==='count')while(T.h.length>1&&top_().ps)T.h.pop();keep();drawP();ai()};
+$('presume').onclick=()=>{reset();T.ph='play';delete T.win;while(T.h.length>1&&top_().ps)T.h.pop();keep();drawP();ai()};
+$('phint').onclick=async()=>{busy=true;const k=++tok,s=top_();drawP();$('ptext').textContent='让我想一想……';const p=await think(gOf(s),s.t,s.last,{sims:900,ms:1500,rule:T.rule,ok:p=>legal(p,s.t)});if(k!==tok)return;busy=false;hintP=p<0?[]:[p];pmsg=p<0?'没有特别想下的地方了，可以停一手。':'红圈圈的地方不错，想一想为什么。';drawP();pmsg=''};
+$('pface-t').onclick=()=>{S.faces=!S.faces;save();drawP()};
+$('pnew').onclick=()=>{start()};
+$('pback').onclick=()=>{T=old;old=null;reset();keep();segs();drawP();ai()};
+function play(){if(!T){T=S.game;if(!T||!T.h)start(S.set.mode==='quest'?0:undefined)}busy=false;segs();drawP();ai()}
+// 证书
+$('cface').innerHTML=stone(66,50,1,{r:38,mood:1,flat:1})+stone(140,56,2,{r:32,mood:1,flat:1});
+function cert(){const adv=cleared(LESSONS.length),need=BASE,n=LESSONS.slice(0,BASE).filter((_,i)=>S.done[i]).length;$('ctitle').textContent=adv?'围棋小高手':'围棋小棋手';$('nm').value=S.name;$('cname').textContent=S.name;$('ctext').textContent=n===need?`学完了${adv?'入门和进阶十八节':'入门九节'}围棋课，一共得到 ${Object.values(S.done).reduce((a,b)=>a+b,0)} 颗星！`:`已经学完 ${n} 节课，还差 ${need-n} 节就能拿到证书。`;$('cdate').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})}
+$('nm').oninput=e=>{S.name=e.target.value;$('cname').textContent=S.name;save()};
+// 开关和页面切换
+function tog(){$('voice').hidden=!canTalk;$('voice').setAttribute('aria-pressed',S.voice);$('sound').setAttribute('aria-pressed',S.sound);$('voice').textContent='自动朗读：'+(S.voice?'开':'关');$('sound').textContent='声音：'+(S.sound?'开':'关')}
+$('voice').onclick=()=>{S.voice=!S.voice;save();tog();S.voice?speak('好，我来读给你听。'):hush()};$('sound').onclick=()=>{S.sound=!S.sound;save();tog();snd('put')};
+function route(){hush();lk++;tok++;const h=location.hash.slice(1),m=/^lesson-([1-9]|1[0-8])$/.exec(h),v=m?'lesson':['play','certificate'].includes(h)?h:'home';for(const k of['home','lesson','play','certificate'])$('v-'+k).hidden=k!==v;document.querySelectorAll('[data-nav]').forEach(a=>(a.dataset.nav==='play')===(v==='play')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.querySelector('footer').hidden=v!=='home';
+if(m)openL(m[1]-1,S.at[m[1]-1]||0);if(v==='home')home();if(v==='play')play();if(v==='certificate')cert();scrollTo(0,0)}
+addEventListener('hashchange',route);tog();route();
+}
+</script>
+</body>
+</html>
